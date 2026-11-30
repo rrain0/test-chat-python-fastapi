@@ -50,7 +50,10 @@ def global_openapi_setup(app: FastAPI):
                             }
                         ]
                     )
-                    validation_error_case.add_example_to_openapi_responses(responses)
+                    api_error_case_add_to_openapi_responses_examples(
+                        validation_error_case,
+                        responses,
+                    )
 
 
 
@@ -69,17 +72,25 @@ def global_openapi_setup(app: FastAPI):
 
             # Проверяем, привязана ли функция авторизации provide_app_session к эндпоинту
 
-            has_provide_user_auth = (provide_user_auth in dependencies
-                                     or provide_user_auth == route.dependant.call)
-            has_provide_web_user_auth = (provide_web_user_auth in dependencies
-                                         or provide_web_user_auth == route.dependant.call)
-            has_provide_tg_bot_user_auth = (provide_tg_bot_user_auth in dependencies
-                                            or provide_tg_bot_user_auth == route.dependant.call)
-            has_provide_tg_bot_service_auth = (provide_tg_bot_service_auth in dependencies
-                                            or provide_tg_bot_service_auth == route.dependant.call)
+            has_provide_user_auth = (
+                provide_user_auth in dependencies or provide_user_auth == route.dependant.call
+            )
+            has_provide_web_user_auth = (
+                provide_web_user_auth in dependencies or provide_web_user_auth == route.dependant.call
+            )
+            has_provide_tg_bot_user_auth = (
+                provide_tg_bot_user_auth in dependencies or provide_tg_bot_user_auth == route.dependant.call
+            )
+            has_provide_tg_bot_service_auth = (
+                provide_tg_bot_service_auth in dependencies or provide_tg_bot_service_auth == route.dependant.call
+            )
 
-            has_provide_user_auth = has_provide_user_auth or has_provide_web_user_auth or has_provide_tg_bot_user_auth
-            has_provide_service_auth = has_provide_tg_bot_service_auth
+            has_provide_user_auth = (
+                has_provide_user_auth or has_provide_web_user_auth or has_provide_tg_bot_user_auth
+            )
+            has_provide_service_auth = (
+                has_provide_user_auth or has_provide_tg_bot_service_auth
+            )
 
             if has_provide_user_auth or has_provide_service_auth:
 

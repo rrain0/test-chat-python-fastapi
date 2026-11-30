@@ -4,7 +4,7 @@ from sqlmodel import Field, SQLModel, String
 
 
 
-class DbMsg(SQLModel, table=True):
+class PgMsg(SQLModel, table=True):
     __tablename__ = "msgs"
     id: UUID = Field(
         nullable=False,
