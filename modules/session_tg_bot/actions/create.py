@@ -1,7 +1,9 @@
 from uuid import uuid7, UUID
 
+from modules.session_tg_bot.mappers.pg_to_rd_tg_bot_session import pg_to_rd_tg_bot_session
 from modules.session_tg_bot.postgres.repo.upsert_by_tg_user_id import pg_upsert_tg_bot_session_by_tg_user_id
 from modules.session_tg_bot.postgres.tables.tg_bot_session import PgTgBotSession, PgTgBotSessionUpdate
+from modules.session_tg_bot.redis.repo.current import rd_set_tg_bot_session
 from shared.utils.datetimes.duration import duration
 from shared.utils.datetimes.now import now
 from shared.utils.postgres.async_postgres import AsyncPostgres
@@ -16,7 +18,8 @@ async def commit_create_tg_bot_session(
 ):
     at = now()
     session_expires_at = at + duration("2y")
-    tg_bot_session = await pg_upsert_tg_bot_session_by_tg_user_id(
+
+    pg_session = await pg_upsert_tg_bot_session_by_tg_user_id(
         pg_tg_bot_session=PgTgBotSession(
             id=uuid7(),
             created_at=at,
@@ -35,3 +38,7 @@ async def commit_create_tg_bot_session(
     )
 
     await postgres.commit()
+
+    rd_session = pg_to_rd_tg_bot_session(pg_session)
+
+    await rd_set_tg_bot_session(rd_session, redis)

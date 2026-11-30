@@ -6,7 +6,7 @@ from redis_fastapi import AsyncRedisDep
 
 from core.postgres.setup import AsyncPostgresDep
 from modules.auth.api_errors.unauthorized_user_utils import unauthorized_user_exception
-from modules.auth.model.app_session import AppSession
+from modules.auth.model.user_auth import UserAuth
 from modules.session_tg_bot.jwt_access.decode import decode_tg_bot_access_token
 from modules.session_tg_bot.token_store.access_token import get_tg_bot_access_token
 from modules.session_web.actions.access import commit_access_web_session
@@ -20,7 +20,7 @@ async def provide_user_session(
         request: Request,
         postgres: AsyncPostgresDep,
         redis: AsyncRedisDep,
-) -> AppSession:
+) -> UserAuth:
     web_access_token_str = get_web_access_token(request)
     if web_access_token_str:
         access_token = await commit_access_web_session(
@@ -31,7 +31,7 @@ async def provide_user_session(
             redis = redis,
         )
 
-        app_session = AppSession(
+        app_session = UserAuth(
             session_id=access_token.session_id,
             user_id=access_token.user_id,
             user_username=access_token.user_username,
@@ -66,4 +66,4 @@ async def provide_user_session(
 
 
 
-ProvideAppSessionDep = Annotated[AppSession, Depends(provide_user_session)]
+ProvideAppSessionDep = Annotated[UserAuth, Depends(provide_user_session)]

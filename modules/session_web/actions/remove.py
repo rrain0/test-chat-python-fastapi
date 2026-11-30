@@ -4,7 +4,7 @@ from modules.session_web.postgres.repo.delete_by_id import pg_delete_web_session
 from modules.session_web.redis.repo.grace import rd_delete_grace_web_session
 from modules.session_web.redis.repo.prev import rd_delete_prev_web_session
 from modules.session_web.redis.repo.current import rd_delete_current_web_session
-from modules.session_web.redis.key.user_session import rd_get_user_web_session_key
+from modules.session_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
 from shared.utils.postgres.async_postgres import AsyncPostgres
 from shared.utils.rediss.async_redis import AsyncRedis
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
@@ -17,7 +17,7 @@ async def commit_remove_web_session(
         redis: AsyncRedis,
 ):
     async with redis_watchdog_lock(
-        rd_get_user_web_session_key(user_id, session_id),
+        rd_key_web_session_by_user_id_session_id(user_id, session_id),
         redis,
     ):
         await remove_web_session(

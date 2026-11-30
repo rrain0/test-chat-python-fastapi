@@ -21,9 +21,8 @@ async def commit_create_web_session(
     session_id = uuid7()
     session_created_at = now()
 
-    refresh_token_id = uuid7()
     refresh_token_str, refresh_token = create_web_refresh_token(
-        id=refresh_token_id,
+        id=uuid7(),
         session_id=session_id,
         created_at=session_created_at,
         user_id=user_id,
@@ -43,9 +42,8 @@ async def commit_create_web_session(
         last_active_at_device=user_agent_str,
     )
 
-    access_token_id = uuid7()
     access_token_str, access_token = create_web_access_token(
-        id=access_token_id,
+        id=uuid7(),
         session_id=refresh_token.session_id,
         refresh_token_id=refresh_token.id,
         created_at=session_created_at,
@@ -54,11 +52,13 @@ async def commit_create_web_session(
     )
 
     postgres.add(pg_session)
+
     await postgres.commit()
 
     rd_session = pg_to_rd_web_session(pg_session)
+
     await rd_set_current_web_session(
-        web_session=rd_session,
+        session=rd_session,
         redis=redis,
     )
 

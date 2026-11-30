@@ -1,3 +1,5 @@
+import asyncio
+
 from modules.auth.api_errors.unauthorized_user_utils import unauthorized_user_exception
 from modules.session_web.mappers.pg_to_rd_web_session import pg_to_rd_web_session
 from modules.session_web.jwt_access.decode import decode_web_access_token
@@ -5,7 +7,7 @@ from modules.session_web.postgres.repo.get_by_id_by_user_id import pg_get_web_se
 from modules.session_web.redis.repo.grace import rd_get_grace_web_session, rd_set_grace_web_session
 from modules.session_web.redis.repo.prev import rd_get_prev_web_session, rd_delete_prev_web_session
 from modules.session_web.redis.repo.current import rd_set_current_web_session, rd_get_current_web_session
-from modules.session_web.redis.key.user_session import rd_get_user_web_session_key
+from modules.session_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
 from modules.session_web.actions.remove import remove_web_session
 from shared.utils.datetimes.now import now
 from shared.utils.postgres.async_postgres import AsyncPostgres
@@ -25,7 +27,7 @@ async def commit_access_web_session(
         raise unauthorized_user_exception() from ex
 
     async with redis_watchdog_lock(
-        rd_get_user_web_session_key(access_token.user_id, access_token.session_id),
+        rd_key_web_session_by_user_id_session_id(access_token.user_id, access_token.session_id),
         redis,
     ):
         rd_web_session = await rd_get_current_web_session(
@@ -104,7 +106,7 @@ async def commit_access_web_session(
             rd_web_session.last_active_at_device = user_agent_str
 
             await rd_set_current_web_session(
-                web_session=rd_web_session,
+                session=rd_web_session,
                 redis=redis,
             )
 
@@ -133,7 +135,7 @@ async def commit_access_web_session(
             rd_web_session.last_active_at_device = user_agent_str
 
             await rd_set_current_web_session(
-                web_session=rd_web_session,
+                session=rd_web_session,
                 redis=redis,
             )
 
