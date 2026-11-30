@@ -1,5 +1,8 @@
 import contextlib
 import anyio
+from collections.abc import Awaitable, Callable
+from typing import Any
+import inspect
 
 from redis_fastapi import AsyncRedisDep
 
@@ -14,6 +17,7 @@ class RedisLockLostError(Exception):
 async def redis_watchdog_lock(
     key: str,
     redis: AsyncRedisDep,
+    on_error: Callable[[], Awaitable[Any] | Any] | None = None,
     acquire_timeout: float = 11.0,
     renew_interval: float = 1.0,
     timeout: float = 3.0,
@@ -51,6 +55,7 @@ async def redis_watchdog_lock(
 
 
     try:
+
         try:
             async with anyio.create_task_group() as tg:
                 tg.start_soon(_watchdog)
@@ -59,12 +64,23 @@ async def redis_watchdog_lock(
                 finally:
                     # Stop the watchdog when the yielded block finishes normally or with an error
                     tg.cancel_scope.cancel()
-        except* Exception as eg:
-            # Prioritize RedisLockLostError if both watchdog and yielded block failed at the exact same tick
-            for exc in eg.exceptions:
-                if isinstance(exc, RedisLockLostError):
-                    raise exc from None
+        # Prioritize RedisLockLostError if both watchdog and yielded block failed at the exact same tick
+        except* RedisLockLostError as eg:
             raise eg.exceptions[0] from None
+        except* Exception as eg:
+            raise eg.exceptions[0] from None
+
+    # On any error action, typically provided to clear cache in midstate
+    except BaseException:
+        if on_error is not None:
+            # Shield cleanup so outer cancellation or RedisLockLostError doesn't abort cache clearing
+            with anyio.CancelScope(shield=True):
+                with contextlib.suppress(Exception):
+                    result = on_error()
+                    if inspect.isawaitable(result):
+                        await result
+        raise
+
     finally:
         # Shield release so an outer cancellation still cleans up the Redis lock.
         # Safe even if the lock was lost: redis-py release() checks ownership token via Lua.

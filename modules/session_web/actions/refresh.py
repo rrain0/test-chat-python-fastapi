@@ -12,7 +12,7 @@ from modules.session_web.redis.repo.grace import rd_get_grace_web_session
 from modules.session_web.redis.repo.prev import rd_get_prev_web_session, rd_set_prev_web_session
 from modules.session_web.redis.repo.current import rd_get_current_web_session, rd_set_current_web_session
 from modules.session_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
-from modules.session_web.actions.remove import remove_web_session
+from modules.session_web.actions.remove import remove_web_session, remove_rd_web_session
 from shared.utils.datetimes.now import now
 from shared.utils.postgres.async_postgres import AsyncPostgres
 from shared.utils.rediss.async_redis import AsyncRedis
@@ -34,6 +34,11 @@ async def commit_refresh_web_session(
     async with redis_watchdog_lock(
         rd_key_web_session_by_user_id_session_id(refresh_token.user_id, refresh_token.session_id),
         redis,
+        on_error=lambda: remove_rd_web_session(
+            user_id=refresh_token.user_id,
+            session_id=refresh_token.session_id,
+            redis=redis,
+        ),
     ):
         rd_web_session = await rd_get_current_web_session(
             user_id=refresh_token.user_id,

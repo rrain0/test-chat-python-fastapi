@@ -1,5 +1,3 @@
-import asyncio
-
 from modules.auth.api_errors.unauthorized_user_utils import unauthorized_user_exception
 from modules.session_web.mappers.pg_to_rd_web_session import pg_to_rd_web_session
 from modules.session_web.jwt_access.decode import decode_web_access_token
@@ -8,7 +6,7 @@ from modules.session_web.redis.repo.grace import rd_get_grace_web_session, rd_se
 from modules.session_web.redis.repo.prev import rd_get_prev_web_session, rd_delete_prev_web_session
 from modules.session_web.redis.repo.current import rd_set_current_web_session, rd_get_current_web_session
 from modules.session_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
-from modules.session_web.actions.remove import remove_web_session
+from modules.session_web.actions.remove import remove_web_session, remove_rd_web_session
 from shared.utils.datetimes.now import now
 from shared.utils.postgres.async_postgres import AsyncPostgres
 from shared.utils.rediss.async_redis import AsyncRedis
@@ -29,6 +27,11 @@ async def commit_access_web_session(
     async with redis_watchdog_lock(
         rd_key_web_session_by_user_id_session_id(access_token.user_id, access_token.session_id),
         redis,
+        on_error=lambda: remove_rd_web_session(
+            user_id=access_token.user_id,
+            session_id=access_token.session_id,
+            redis=redis,
+        ),
     ):
         rd_web_session = await rd_get_current_web_session(
             user_id=access_token.user_id,

@@ -36,6 +36,14 @@ async def remove_web_session(
         redis: AsyncRedis,
 ):
     await pg_delete_web_session_by_id(session_id, postgres)
+    await remove_rd_web_session(user_id, session_id, redis)
+
+
+async def remove_rd_web_session(
+        user_id: UUID,
+        session_id: UUID,
+        redis: AsyncRedis,
+):
     await rd_delete_current_web_session(user_id, session_id, redis)
     await rd_delete_prev_web_session(user_id, session_id, redis)
     await rd_delete_grace_web_session(user_id, session_id, redis)
