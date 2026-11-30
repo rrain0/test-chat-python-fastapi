@@ -2,7 +2,7 @@ from core.api_error.utils import api_error_case_to_exception
 from core.pwd_hash.pwd_hash import verify_pwd_athread
 from modules.user.postgres.repo.get_by_username import pg_get_user_by_username
 from modules.user.postgres.tables.user import PgUser
-from shared.backend.modules.auth.api_errors.invalid_user_credentials import invalid_user_credentials_error_case
+from shared.backend.modules.auth_user.api_errors.invalid_user_credentials import invalid_user_credentials_error_case
 from shared.utils.postgres.async_postgres import AsyncPostgres
 
 

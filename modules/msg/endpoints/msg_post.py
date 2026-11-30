@@ -1,7 +1,7 @@
 from fastapi import status, APIRouter
 
 from core.postgres.setup import AsyncPostgresDep
-from modules.auth.provider.provide_user_session import ProvideAppSessionDep
+from modules.auth_user.providers.provide_user_auth import ProvideUserAuthDep
 from shared.backend.modules.msg.api_model.msg_text import BackApiMsgText
 
 
@@ -20,7 +20,7 @@ responses = { }
 )
 async def msg_post(
         msg_text: BackApiMsgText,
-        app_session: ProvideAppSessionDep,
+        user_auth: ProvideUserAuthDep,
         postgres: AsyncPostgresDep,
 ):
     print("MSG_POST", msg_text)

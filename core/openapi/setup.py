@@ -4,8 +4,12 @@ from fastapi.routing import iter_route_contexts
 
 from core.api_error.utils import api_error_case_add_to_openapi_responses_examples
 from core.api_errors.request_validation import create_request_validation_api_error_case
-from modules.auth.provider.provide_user_session import provide_user_session
-from shared.backend.modules.auth.api_errors.unauthorized_user import unauthorized_user_error_case
+from modules.auth_service_tg_bot.providers.provide_tg_bot_service_auth import provide_tg_bot_service_auth
+from modules.auth_user.providers.provide_user_auth import provide_user_auth
+from modules.auth_user_tg_bot.providers.provide_tg_bot_user_auth import provide_tg_bot_user_auth
+from modules.auth_user_web.providers.provide_web_user_auth import provide_web_user_auth
+from shared.backend.modules.auth_service.api_errors.unauthorized_service import unauthorized_service_error_case
+from shared.backend.modules.auth_user.api_errors.unauthorized_user import unauthorized_user_error_case
 
 
 def global_openapi_setup(app: FastAPI):
@@ -62,8 +66,22 @@ def global_openapi_setup(app: FastAPI):
             if hasattr(route, "dependencies"):
                 dependencies.extend([d.dependency for d in route.dependencies if d.dependency])
 
+
             # Проверяем, привязана ли функция авторизации provide_app_session к эндпоинту
-            if provide_user_session in dependencies or provide_user_session == route.dependant.call:
+
+            has_provide_user_auth = (provide_user_auth in dependencies
+                                     or provide_user_auth == route.dependant.call)
+            has_provide_web_user_auth = (provide_web_user_auth in dependencies
+                                         or provide_web_user_auth == route.dependant.call)
+            has_provide_tg_bot_user_auth = (provide_tg_bot_user_auth in dependencies
+                                            or provide_tg_bot_user_auth == route.dependant.call)
+            has_provide_tg_bot_service_auth = (provide_tg_bot_service_auth in dependencies
+                                            or provide_tg_bot_service_auth == route.dependant.call)
+
+            has_provide_user_auth = has_provide_user_auth or has_provide_web_user_auth or has_provide_tg_bot_user_auth
+            has_provide_service_auth = has_provide_tg_bot_service_auth
+
+            if has_provide_user_auth or has_provide_service_auth:
 
                 # Инициализируем словарь ответов для методов (GET, POST и т.д.), если его нет
                 for method in route.methods:
@@ -77,11 +95,15 @@ def global_openapi_setup(app: FastAPI):
                         if method_lower in path_node:
                             responses = path_node[method_lower].setdefault("responses", {})
 
-                            # Если 401 статус еще не задокументирован для этого роута вручную, добавляем его
-                            if "401" not in responses:
+                            if has_provide_user_auth:
                                 api_error_case_add_to_openapi_responses_examples(
                                     unauthorized_user_error_case,
-                                    responses
+                                    responses,
+                                )
+                            if has_provide_service_auth:
+                                api_error_case_add_to_openapi_responses_examples(
+                                    unauthorized_service_error_case,
+                                    responses,
                                 )
 
 
