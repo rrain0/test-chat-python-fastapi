@@ -2,7 +2,7 @@ from uuid import UUID
 
 from sqlmodel import select
 from modules.user.postgres.tables.user import PgUser
-from shared.utils.postgres.async_postgres import AsyncPostgres
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
 
 
 async def pg_get_user_by_id(

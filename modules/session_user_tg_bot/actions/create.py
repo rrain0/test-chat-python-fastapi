@@ -3,11 +3,11 @@ from uuid import uuid7, UUID
 from modules.session_user_tg_bot.mappers.pg_to_rd_tg_bot_session import pg_to_rd_tg_bot_session
 from modules.session_user_tg_bot.postgres.repo.upsert_by_tg_user_id import pg_upsert_tg_bot_session_by_tg_user_id
 from modules.session_user_tg_bot.postgres.tables.tg_bot_session import PgTgBotSession, PgTgBotSessionUpdate
-from modules.session_user_tg_bot.redis.repo.current import rd_set_tg_bot_session
+from modules.session_user_tg_bot.redis.repo.session import rd_set_tg_bot_session
 from shared.utils.datetimes.duration import duration
 from shared.utils.datetimes.now import now
-from shared.utils.postgres.async_postgres import AsyncPostgres
-from shared.utils.rediss.async_redis import AsyncRedis
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
 
 
 async def commit_create_tg_bot_session(

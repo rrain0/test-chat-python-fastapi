@@ -8,7 +8,7 @@ from modules.auth_user.api_model.to_signup_with_validation import BackApiUserToS
 from modules.session_user_tg_bot.actions.create import commit_create_tg_bot_session
 from shared.backend.modules.auth_user.api_errors.username_exists import username_exists_error_case
 from shared.backend.modules.auth_user_tg_bot.api_model.logged_in import BackApiTgBotUserLoggedIn
-from core.postgres.setup import AsyncPostgresDep
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresDep
 from modules.user.mappers.pg_to_back_api_user import pg_to_back_api_user
 
 

@@ -1,8 +1,7 @@
 import hashlib
 from sqlalchemy import text
 
-from shared.utils.postgres.async_postgres import AsyncPostgres
-
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
 
 
 # Advisory Lock is bound to transaction

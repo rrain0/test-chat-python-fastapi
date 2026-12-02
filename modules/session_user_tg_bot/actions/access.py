@@ -4,11 +4,11 @@ from modules.session_user_tg_bot.mappers.pg_to_rd_tg_bot_session import pg_to_rd
 from modules.session_user_tg_bot.postgres.repo.get_by_tg_user_id import pg_get_tg_bot_session_by_tg_user_id
 from modules.session_user_tg_bot.redis.entity.tg_bot_session import RdTgBotSession
 from modules.session_user_tg_bot.redis.key.by_tg_user_id import rd_key_tg_bot_session_by_tg_user_id
-from modules.session_user_tg_bot.redis.repo.current import rd_get_tg_bot_session, rd_set_tg_bot_session
+from modules.session_user_tg_bot.redis.repo.session import rd_get_tg_bot_session, rd_set_tg_bot_session
 from shared.backend.modules.session_service_tg_bot.jwt_access.token import TgBotAccessToken
 from shared.utils.datetimes.now import now
-from shared.utils.postgres.async_postgres import AsyncPostgres
-from shared.utils.rediss.async_redis import AsyncRedis
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 

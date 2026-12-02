@@ -2,7 +2,7 @@ from fastapi import status, APIRouter, Request, Response
 from redis_fastapi import AsyncRedisDep
 
 from core.api_error.utils import api_error_cases_add_to_openapi_responses_examples
-from core.postgres.setup import AsyncPostgresDep
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresDep
 from modules.auth_user.api_errors.create_unauthorized_user_exception import create_unauthorized_user_exception
 from modules.session_user_web.actions.refresh import commit_refresh_web_session
 from modules.auth_service_web.token_store.refresh_token import get_web_refresh_token, add_web_refresh_token

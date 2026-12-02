@@ -5,7 +5,7 @@ from core.pwd_hash.pwd_hash import hash_pwd_athread
 from modules.user.postgres.repo.exists_by_username import pg_user_exists_by_username
 from modules.user.postgres.tables.user import PgUser
 from shared.backend.modules.auth_user.api_errors.username_exists import username_exists_error_case
-from shared.utils.postgres.async_postgres import AsyncPostgres
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
 
 
 async def add_new_user(

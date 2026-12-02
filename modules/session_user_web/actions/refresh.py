@@ -14,8 +14,8 @@ from modules.session_user_web.redis.repo.current import rd_get_current_web_sessi
 from modules.session_user_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
 from modules.session_user_web.actions.remove import remove_web_session, remove_rd_web_session
 from shared.utils.datetimes.now import now
-from shared.utils.postgres.async_postgres import AsyncPostgres
-from shared.utils.rediss.async_redis import AsyncRedis
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 

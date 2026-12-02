@@ -1,8 +1,8 @@
 from modules.session_user_tg_bot.postgres.repo.delete_by_tg_user_id import pg_delete_tg_bot_session_by_tg_user_id
 from modules.session_user_tg_bot.redis.key.by_tg_user_id import rd_key_tg_bot_session_by_tg_user_id
-from modules.session_user_tg_bot.redis.repo.current import rd_delete_tg_bot_session
-from shared.utils.postgres.async_postgres import AsyncPostgres
-from shared.utils.rediss.async_redis import AsyncRedis
+from modules.session_user_tg_bot.redis.repo.session import rd_delete_tg_bot_session
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 

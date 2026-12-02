@@ -5,8 +5,8 @@ from modules.session_user_web.redis.repo.grace import rd_delete_grace_web_sessio
 from modules.session_user_web.redis.repo.prev import rd_delete_prev_web_session
 from modules.session_user_web.redis.repo.current import rd_delete_current_web_session
 from modules.session_user_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
-from shared.utils.postgres.async_postgres import AsyncPostgres
-from shared.utils.rediss.async_redis import AsyncRedis
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 

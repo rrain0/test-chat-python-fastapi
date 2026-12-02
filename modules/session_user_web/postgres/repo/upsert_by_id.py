@@ -1,7 +1,7 @@
 from sqlalchemy.dialects.postgresql import insert
 
 from modules.session_user_web.postgres.tables.web_session import PgWebSession, PgWebSessionUpdate
-from shared.utils.postgres.async_postgres import AsyncPostgres
+from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
 
 
 async def pg_upsert_web_session_by_id(
