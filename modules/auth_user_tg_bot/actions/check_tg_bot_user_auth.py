@@ -3,14 +3,14 @@ from fastapi import Request
 from modules.auth_service_tg_bot.actions.check_tg_bot_service_auth import check_tg_bot_service_auth
 from modules.auth_user_tg_bot.model.user import TgBotUserAuth
 from modules.session_user_tg_bot.actions.access import commit_access_tg_bot_session
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 
 
 async def check_tg_bot_user_auth(
         request: Request,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ) -> TgBotUserAuth | None:
     access_token = await check_tg_bot_service_auth(request)
 

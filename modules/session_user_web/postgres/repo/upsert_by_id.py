@@ -1,13 +1,13 @@
 from sqlalchemy.dialects.postgresql import insert
 
 from modules.session_user_web.postgres.tables.web_session import PgWebSession, PgWebSessionUpdate
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.postgress.postgres_session import Postgres
 
 
 async def pg_upsert_web_session_by_id(
         pg_web_session: PgWebSession,
         pg_web_session_update: PgWebSessionUpdate,
-        postgres: AsyncPostgres,
+        postgres: Postgres,
 ) -> None:
     # updated_at must be already define earlier
     statement = insert(PgWebSession).values(**pg_web_session.model_dump())

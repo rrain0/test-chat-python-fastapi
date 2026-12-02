@@ -7,8 +7,8 @@ from modules.session_user_tg_bot.redis.key.by_tg_user_id import rd_key_tg_bot_se
 from modules.session_user_tg_bot.redis.repo.session import rd_get_tg_bot_session, rd_set_tg_bot_session
 from shared.backend.modules.session_service_tg_bot.jwt_access.token import TgBotAccessToken
 from shared.utils.datetimes.now import now
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 
@@ -17,8 +17,8 @@ from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 async def commit_access_tg_bot_session(
         access_token: TgBotAccessToken,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ) -> RdTgBotSession:
     async with redis_watchdog_lock(
         rd_key_tg_bot_session_by_tg_user_id(access_token.tg_user_id),

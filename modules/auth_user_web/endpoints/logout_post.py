@@ -1,7 +1,7 @@
 from fastapi import status, APIRouter, Response
 from redis_fastapi import AsyncRedisDep
 
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresDep
+from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
 from modules.auth_service_web.token_store.refresh_token import delete_web_refresh_token
 from modules.auth_user_web.providers.provide_web_user_auth import ProvideWebUserAuthDep
 from modules.session_user_web.actions.remove import commit_remove_web_session
@@ -18,7 +18,7 @@ router_auth_user_web_logout_post = APIRouter(prefix="/api/auth/web/logout")
 async def auth_user_web_logout(
         web_user_auth: ProvideWebUserAuthDep,
         response: Response,
-        postgres: AsyncPostgresDep,
+        postgres: PostgresDep,
         redis: AsyncRedisDep,
 ):
     await commit_remove_web_session(

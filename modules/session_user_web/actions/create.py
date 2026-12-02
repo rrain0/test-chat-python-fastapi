@@ -6,8 +6,8 @@ from modules.auth_service_web.jwt_refresh.create import create_web_refresh_token
 from modules.session_user_web.postgres.tables.web_session import PgWebSession
 from modules.session_user_web.redis.repo.current import rd_set_current_web_session
 from shared.utils.datetimes.now import now
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 
 
 async def commit_create_web_session(
@@ -15,8 +15,8 @@ async def commit_create_web_session(
         user_username: str,
         user_ip: str | None,
         user_agent_str: str | None,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ):
     session_id = uuid7()
     session_created_at = now()

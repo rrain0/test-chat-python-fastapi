@@ -8,7 +8,7 @@ from modules.auth_user.api_model.to_signup_with_validation import BackApiUserToS
 from modules.session_user_tg_bot.actions.create import commit_create_tg_bot_session
 from shared.backend.modules.auth_user.api_errors.username_exists import username_exists_error_case
 from shared.backend.modules.auth_user_tg_bot.api_model.logged_in import BackApiTgBotUserLoggedIn
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresDep
+from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
 from modules.user.mappers.pg_to_back_api_user import pg_to_back_api_user
 
 
@@ -26,7 +26,7 @@ router_auth_user_tg_bot_signup_post = APIRouter(prefix="/api/auth/tg-bot/signup"
 async def auth_user_tg_bot_signup_post(
         user_to_signup: BackApiUserToSignupWithValidation,
         tg_bot_access_token: ProvideTgBotServiceAuthDep,
-        postgres: AsyncPostgresDep,
+        postgres: PostgresDep,
         redis: AsyncRedisDep,
 ):
     pg_user = await add_new_user(

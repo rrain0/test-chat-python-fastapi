@@ -9,8 +9,8 @@ from modules.session_user_web.redis.repo.current import rd_set_current_web_sessi
 from modules.session_user_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
 from modules.session_user_web.actions.remove import remove_web_session, remove_rd_web_session
 from shared.utils.datetimes.now import now
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 
@@ -18,8 +18,8 @@ async def commit_access_web_session(
         access_token: WebAccessToken,
         user_ip: str | None,
         user_agent_str: str | None,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ) -> RdWebSession:
     async with redis_watchdog_lock(
         rd_key_web_session_by_user_id_session_id(access_token.user_id, access_token.session_id),

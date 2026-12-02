@@ -4,7 +4,7 @@ from fastapi import Request
 from redis_fastapi import AsyncRedisDep
 
 from core.api_error.utils import api_error_case_to_exception
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresIsolatedDep
+from shared.utils.fastapi_postgress.fastapi_postgress import IsolatedPostgresDep
 from modules.auth_user_web.actions.check_web_user_auth import check_web_user_auth
 from modules.auth_user_web.model.user import WebUserAuth
 from shared.backend.modules.auth_service.api_errors.unauthorized_service import unauthorized_service_error_case
@@ -12,7 +12,7 @@ from shared.backend.modules.auth_service.api_errors.unauthorized_service import 
 
 async def provide_web_user_auth(
         request: Request,
-        postgres: AsyncPostgresIsolatedDep,
+        postgres: IsolatedPostgresDep,
         redis: AsyncRedisDep,
 ) -> WebUserAuth:
     web_user_auth = await check_web_user_auth(request, postgres, redis)

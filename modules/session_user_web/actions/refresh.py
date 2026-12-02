@@ -14,8 +14,8 @@ from modules.session_user_web.redis.repo.current import rd_get_current_web_sessi
 from modules.session_user_web.redis.key.by_user_id_session_id import rd_key_web_session_by_user_id_session_id
 from modules.session_user_web.actions.remove import remove_web_session, remove_rd_web_session
 from shared.utils.datetimes.now import now
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 from shared.utils.rediss.watchdog_lock import redis_watchdog_lock
 
 
@@ -23,8 +23,8 @@ async def commit_refresh_web_session(
         refresh_token_str: str,
         user_ip: str | None,
         user_agent_str: str | None,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ):
     try:
         refresh_token = decode_web_refresh_token(refresh_token_str)

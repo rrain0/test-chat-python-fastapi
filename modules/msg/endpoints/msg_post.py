@@ -2,7 +2,7 @@ from uuid import uuid7
 
 from fastapi import status, APIRouter
 
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresDep
+from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
 from modules.auth_user.providers.provide_user_auth import ProvideUserAuthDep
 from modules.chat.postgres.repo.upsert_chat_of_single_user import pg_upsert_chat_of_single_user
 from modules.msg.mappers.pg_to_back_api_sent_msg_text import pg_to_back_api_sent_msg_text
@@ -22,7 +22,7 @@ router_msg_post = APIRouter(prefix="/api/msg")
 async def msg_post(
         msg_to_send: BackApiMsgTextToSend,
         user_auth: ProvideUserAuthDep,
-        postgres: AsyncPostgresDep,
+        postgres: PostgresDep,
 ):
     chat = await pg_upsert_chat_of_single_user(user_auth.user_id, postgres)
 

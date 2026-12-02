@@ -2,13 +2,13 @@ from uuid import UUID
 
 from sqlmodel import select
 from modules.session_user_web.postgres.tables.web_session import PgWebSession
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.postgress.postgres_session import Postgres
 
 
 async def pg_get_web_session_by_id_by_user_id(
         id: UUID,
         user_id: UUID,
-        postgres: AsyncPostgres,
+        postgres: Postgres,
 ) -> PgWebSession | None:
     return (await postgres.exec(
         select(PgWebSession)

@@ -4,10 +4,11 @@ from typing import Annotated
 from fastapi import FastAPI, Request, Depends
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlmodel import SQLModel
-from sqlmodel.ext.asyncio.session import AsyncSession
+
+from shared.utils.postgress.postgres_session import AsyncPostgresSession
 
 
-class FastAPIPostgres:
+class FastapiPostgres:
     def __init__(self, app: FastAPI, database_url: str):
         self.app = app
         self.engine = create_async_engine(database_url, echo=True)
@@ -50,28 +51,30 @@ class FastAPIPostgres:
 
 
 
-AsyncPostgres = AsyncSession
-
-
-
 # This dependency extracts the engine from the app state and yields a session
-async def get_postgres_session(request: Request):
+async def get_async_postgres_session(request: Request):
     # Retrieve the engine attached during the lifespan setup
     engine = request.app.state.postgres_engine
 
     # Yield the session to the route, ensuring it cleanly closes afterward
-    async with AsyncPostgres(engine) as session:
+    async with AsyncPostgresSession(engine) as session:
         session.sync_session.expire_on_commit = False
         yield session
 
 
 
-AsyncPostgresDep = Annotated[
-    AsyncPostgres,
-    Depends(get_postgres_session),
+# Full names
+AsyncPostgresSessionDep = Annotated[
+    AsyncPostgresSession,
+    Depends(get_async_postgres_session),
 ]
 
-AsyncPostgresIsolatedDep = Annotated[
-    AsyncPostgres,
-    Depends(get_postgres_session, use_cache=False),
+IsolatedAsyncPostgresSessionDep = Annotated[
+    AsyncPostgresSession,
+    Depends(get_async_postgres_session, use_cache=False),
 ]
+
+
+# Short names
+PostgresDep = AsyncPostgresSessionDep
+IsolatedPostgresDep = IsolatedAsyncPostgresSessionDep

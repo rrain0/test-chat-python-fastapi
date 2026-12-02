@@ -1,13 +1,13 @@
 from modules.session_user_tg_bot.postgres.tables.tg_bot_session import PgTgBotSession, PgTgBotSessionUpdate
 from sqlalchemy.dialects.postgresql import insert
 
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.postgress.postgres_session import Postgres
 
 
 async def pg_upsert_tg_bot_session_by_tg_user_id(
         pg_tg_bot_session: PgTgBotSession,
         pg_tg_bot_session_update: PgTgBotSessionUpdate,
-        postgres: AsyncPostgres,
+        postgres: Postgres,
 ) -> PgTgBotSession:
     statement = insert(PgTgBotSession).values(**pg_tg_bot_session.model_dump())
     statement = statement.on_conflict_do_update(

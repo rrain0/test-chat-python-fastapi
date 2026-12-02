@@ -7,7 +7,7 @@ from modules.session_user_web.actions.create import commit_create_web_session
 from shared.backend.modules.auth_user.api_errors.invalid_user_credentials import invalid_user_credentials_error_case
 from shared.backend.modules.auth_user.api_model.to_login import BackApiUserToLogin
 from shared.backend.modules.auth_user_web.api_model.logged_in import BackApiWebUserLoggedIn
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgresDep
+from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
 from modules.user.mappers.pg_to_back_api_user import pg_to_back_api_user
 from modules.auth_service_web.token_store.refresh_token import add_web_refresh_token
 from shared.utils.fastapis.get_client_ip import get_client_ip
@@ -30,7 +30,7 @@ async def auth_user_web_login_post(
         user_to_login: BackApiUserToLogin,
         request: Request,
         response: Response,
-        postgres: AsyncPostgresDep,
+        postgres: PostgresDep,
         redis: AsyncRedisDep,
 ):
     pg_user = await verify_user_credentials_to_login(user_to_login.login, user_to_login.pwd, postgres)

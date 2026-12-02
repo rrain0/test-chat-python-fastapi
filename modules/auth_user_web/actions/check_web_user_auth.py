@@ -5,14 +5,14 @@ from modules.auth_user_web.model.user import WebUserAuth
 from modules.session_user_web.actions.access import commit_access_web_session
 from shared.utils.fastapis.get_client_ip import get_client_ip
 from shared.utils.fastapis.get_client_user_agent_str import get_client_user_agent_str
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 
 
 async def check_web_user_auth(
         request: Request,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ) -> WebUserAuth | None:
     access_token = await check_web_service_auth(request)
 

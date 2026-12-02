@@ -6,13 +6,13 @@ from modules.chat.postgres.key.create_user_chat import pg_get_create_user_chat_k
 from modules.chat.postgres.tables.chat import PgChat
 from modules.chat.postgres.tables.chat_to_user import PgChatToUser
 from modules.chat.postgres.views.chat_with_user_ids import PgChatWithUserIdsView
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.postgress.lock import postgres_lock
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.postgress.postgres_lock import postgres_lock
 
 
 async def pg_upsert_chat_of_single_user(
         user_id: UUID,
-        postgres: AsyncPostgres,
+        postgres: Postgres,
 ):
     async def get_chat_view():
         return (await postgres.exec(

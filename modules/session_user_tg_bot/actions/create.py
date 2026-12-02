@@ -6,15 +6,15 @@ from modules.session_user_tg_bot.postgres.tables.tg_bot_session import PgTgBotSe
 from modules.session_user_tg_bot.redis.repo.session import rd_set_tg_bot_session
 from shared.utils.datetimes.duration import duration
 from shared.utils.datetimes.now import now
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
-from shared.utils.fastapi_rediss.fastapi_rediss import AsyncRedis
+from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.rediss.redis_client import AsyncRedisClient
 
 
 async def commit_create_tg_bot_session(
         user_id: UUID,
         tg_user_id: int,
-        postgres: AsyncPostgres,
-        redis: AsyncRedis,
+        postgres: Postgres,
+        redis: AsyncRedisClient,
 ):
     at = now()
     session_expires_at = at + duration("2y")

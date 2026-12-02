@@ -1,14 +1,14 @@
 import hashlib
 from sqlalchemy import text
 
-from shared.utils.fastapi_postgress.fastapi_postgress import AsyncPostgres
+from shared.utils.postgress.postgres_session import Postgres
 
 
 # Advisory Lock is bound to transaction
 # and automatically releases when COMMIT, ROLLBACK or CONNECTION DROP
 async def postgres_lock(
         key: str,
-        postgres: AsyncPostgres,
+        postgres: Postgres,
 ):
     await postgres.exec(
         text("SELECT pg_advisory_xact_lock(:key)"),
