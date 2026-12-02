@@ -10,9 +10,9 @@ from shared.backend.modules.auth_user_web.api_model.logged_in import BackApiWebU
 from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
 from modules.user.mappers.pg_to_back_api_user import pg_to_back_api_user
 from modules.auth_service_web.token_store.refresh_token import add_web_refresh_token
+from shared.utils.fastapi_rediss.fastapi_rediss import RedisDep
 from shared.utils.fastapis.get_client_ip import get_client_ip
 from shared.utils.fastapis.get_client_user_agent_str import get_client_user_agent_str
-from redis_fastapi import AsyncRedisDep
 
 
 router_auth_user_web_login_post = APIRouter(prefix="/api/auth/web/login")
@@ -31,7 +31,7 @@ async def auth_user_web_login_post(
         request: Request,
         response: Response,
         postgres: PostgresDep,
-        redis: AsyncRedisDep,
+        redis: RedisDep,
 ):
     pg_user = await verify_user_credentials_to_login(user_to_login.login, user_to_login.pwd, postgres)
 
@@ -46,7 +46,7 @@ async def auth_user_web_login_post(
         user_ip=get_client_ip(request),
         user_agent_str=get_client_user_agent_str(request),
         postgres=postgres,
-        redis=redis,
+        redis=redis.client,
     )
 
     add_web_refresh_token(response, refresh_token_str, refresh_token.expires_at)

@@ -22,8 +22,8 @@ async def commit_access_web_session(
         redis: AsyncRedisClient,
 ) -> RdWebSession:
     async with redis_watchdog_lock(
-        rd_key_web_session_by_user_id_session_id(access_token.user_id, access_token.session_id),
-        redis,
+        key=rd_key_web_session_by_user_id_session_id(access_token.user_id, access_token.session_id),
+        redis=redis,
         on_error=lambda: remove_rd_web_session(
             user_id=access_token.user_id,
             session_id=access_token.session_id,

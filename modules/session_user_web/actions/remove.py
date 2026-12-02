@@ -17,8 +17,8 @@ async def commit_remove_web_session(
         redis: AsyncRedisClient,
 ):
     async with redis_watchdog_lock(
-        rd_key_web_session_by_user_id_session_id(user_id, session_id),
-        redis,
+        key=rd_key_web_session_by_user_id_session_id(user_id, session_id),
+        redis=redis,
         on_error=lambda: remove_rd_web_session(
             user_id=user_id,
             session_id=session_id,

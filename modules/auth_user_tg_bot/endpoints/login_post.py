@@ -7,11 +7,10 @@ from modules.auth_user.actions.verify_user_credentials_to_login import verify_us
 from modules.user.mappers.pg_to_back_api_user import pg_to_back_api_user
 from shared.backend.modules.auth_user.api_errors.invalid_user_credentials import invalid_user_credentials_error_case
 from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
-from redis_fastapi import AsyncRedisDep
 
 from shared.backend.modules.auth_user_tg_bot.api_model.logged_in import BackApiTgBotUserLoggedIn
 from shared.backend.modules.auth_user.api_model.to_login import BackApiUserToLogin
-
+from shared.utils.fastapi_rediss.fastapi_rediss import RedisDep
 
 router_auth_user_tg_bot_login_post = APIRouter(prefix="/api/auth/tg-bot/login")
 
@@ -28,7 +27,7 @@ async def auth_user_tg_bot_login_post(
         user_to_login: BackApiUserToLogin,
         tg_bot_access_token: ProvideTgBotServiceAuthDep,
         postgres: PostgresDep,
-        redis: AsyncRedisDep,
+        redis: RedisDep,
 ):
     pg_user = await verify_user_credentials_to_login(user_to_login.login, user_to_login.pwd, postgres)
 
@@ -36,7 +35,7 @@ async def auth_user_tg_bot_login_post(
         user_id=pg_user.id,
         tg_user_id=tg_bot_access_token.tg_user_id,
         postgres=postgres,
-        redis=redis,
+        redis=redis.client,
     )
 
     return BackApiTgBotUserLoggedIn(

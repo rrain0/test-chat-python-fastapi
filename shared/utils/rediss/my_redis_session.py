@@ -32,7 +32,7 @@ class MyAsyncRedisSession:
 
         # Enter the lock context manager and keep it open in the exit stack
         await self._exit_stack.enter_async_context(
-            redis_watchdog_lock(key, self.client, on_error=on_error)
+            redis_watchdog_lock(key=key, redis=self.client, on_error=on_error)
         )
 
     def add_on_error(self, callback: AsyncCallback) -> None:

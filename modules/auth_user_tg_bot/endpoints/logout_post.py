@@ -1,10 +1,9 @@
-from fastapi import status, APIRouter, Response
-from redis_fastapi import AsyncRedisDep
+from fastapi import status, APIRouter
 
 from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
 from modules.auth_user_tg_bot.providers.provide_tg_bot_user_auth import ProvideTgBotUserAuthDep
 from modules.session_user_tg_bot.actions.remove import commit_remove_tg_bot_session
-
+from shared.utils.fastapi_rediss.fastapi_rediss import RedisDep
 
 router_auth_user_tg_bot_logout_post = APIRouter(prefix="/api/auth/tg-bot/logout")
 
@@ -17,10 +16,10 @@ router_auth_user_tg_bot_logout_post = APIRouter(prefix="/api/auth/tg-bot/logout"
 async def auth_user_tg_bot_logout(
         tg_bot_user_auth: ProvideTgBotUserAuthDep,
         postgres: PostgresDep,
-        redis: AsyncRedisDep,
+        redis: RedisDep,
 ):
     await commit_remove_tg_bot_session(
         tg_user_id=tg_bot_user_auth.tg_user_id,
         postgres=postgres,
-        redis=redis,
+        redis=redis.client,
     )

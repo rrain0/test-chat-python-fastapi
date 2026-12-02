@@ -12,8 +12,8 @@ async def commit_remove_tg_bot_session(
         redis: AsyncRedisClient,
 ):
     async with redis_watchdog_lock(
-        rd_key_tg_bot_session_by_tg_user_id(tg_user_id),
-        redis,
+        key=rd_key_tg_bot_session_by_tg_user_id(tg_user_id),
+        redis=redis,
         on_error=lambda: remove_rd_tg_bot_session(
             tg_user_id=tg_user_id,
             redis=redis,

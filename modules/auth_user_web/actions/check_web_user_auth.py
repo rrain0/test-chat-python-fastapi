@@ -6,13 +6,13 @@ from modules.session_user_web.actions.access import commit_access_web_session
 from shared.utils.fastapis.get_client_ip import get_client_ip
 from shared.utils.fastapis.get_client_user_agent_str import get_client_user_agent_str
 from shared.utils.postgress.postgres_session import Postgres
-from shared.utils.rediss.redis_client import AsyncRedisClient
+from shared.utils.rediss.redis_session import Redis
 
 
 async def check_web_user_auth(
         request: Request,
         postgres: Postgres,
-        redis: AsyncRedisClient,
+        redis: Redis,
 ) -> WebUserAuth | None:
     access_token = await check_web_service_auth(request)
 
@@ -24,7 +24,7 @@ async def check_web_user_auth(
         user_ip=get_client_ip(request),
         user_agent_str=get_client_user_agent_str(request),
         postgres=postgres,
-        redis=redis,
+        redis=redis.client,
     )
 
     user_auth = WebUserAuth(

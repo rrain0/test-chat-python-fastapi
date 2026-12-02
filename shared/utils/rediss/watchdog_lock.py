@@ -4,7 +4,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 import inspect
 
-from redis_fastapi import AsyncRedisDep
+from shared.utils.rediss.redis_client import AsyncRedisClient
 
 
 class RedisLockLostError(Exception):
@@ -16,7 +16,7 @@ class RedisLockLostError(Exception):
 @contextlib.asynccontextmanager
 async def redis_watchdog_lock(
     key: str,
-    redis: AsyncRedisDep,
+    redis: AsyncRedisClient,
     on_error: Callable[[], Awaitable[Any] | Any] | None = None,
     acquire_timeout: float = 11.0,
     renew_interval: float = 1.0,

@@ -4,13 +4,13 @@ from modules.auth_service_tg_bot.actions.check_tg_bot_service_auth import check_
 from modules.auth_user_tg_bot.model.user import TgBotUserAuth
 from modules.session_user_tg_bot.actions.access import commit_access_tg_bot_session
 from shared.utils.postgress.postgres_session import Postgres
-from shared.utils.rediss.redis_client import AsyncRedisClient
+from shared.utils.rediss.redis_session import Redis
 
 
 async def check_tg_bot_user_auth(
         request: Request,
         postgres: Postgres,
-        redis: AsyncRedisClient,
+        redis: Redis,
 ) -> TgBotUserAuth | None:
     access_token = await check_tg_bot_service_auth(request)
 
@@ -20,7 +20,7 @@ async def check_tg_bot_user_auth(
     session = await commit_access_tg_bot_session(
         access_token=access_token,
         postgres=postgres,
-        redis=redis,
+        redis=redis.client,
     )
 
     user_auth = TgBotUserAuth(

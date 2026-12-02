@@ -1,5 +1,4 @@
 from fastapi import status, APIRouter, Request, Response
-from redis_fastapi import AsyncRedisDep
 
 from core.api_error.utils import api_error_cases_add_to_openapi_responses_examples
 from shared.utils.fastapi_postgress.fastapi_postgress import PostgresDep
@@ -8,6 +7,7 @@ from modules.session_user_web.actions.refresh import commit_refresh_web_session
 from modules.auth_service_web.token_store.refresh_token import get_web_refresh_token, add_web_refresh_token
 from shared.backend.modules.auth_user.api_errors.unauthorized_user import unauthorized_user_error_case
 from shared.backend.modules.auth_user_web.api_model.refreshed import BackApiAuthWebRefreshed
+from shared.utils.fastapi_rediss.fastapi_rediss import RedisDep
 from shared.utils.fastapis.get_client_ip import get_client_ip
 from shared.utils.fastapis.get_client_user_agent_str import get_client_user_agent_str
 
@@ -27,7 +27,7 @@ async def auth_user_web_refresh_post(
         request: Request,
         response: Response,
         postgres: PostgresDep,
-        redis: AsyncRedisDep,
+        redis: RedisDep,
 ):
     refresh_token_str = get_web_refresh_token(request)
     if not refresh_token_str:
@@ -43,7 +43,7 @@ async def auth_user_web_refresh_post(
         user_ip=get_client_ip(request),
         user_agent_str=get_client_user_agent_str(request),
         postgres=postgres,
-        redis=redis,
+        redis=redis.client,
     )
 
     add_web_refresh_token(response, new_refresh_token_str, new_refresh_token.expires_at)

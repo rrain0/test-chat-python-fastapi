@@ -32,8 +32,8 @@ async def commit_refresh_web_session(
         raise create_unauthorized_user_exception() from ex
 
     async with redis_watchdog_lock(
-        rd_key_web_session_by_user_id_session_id(refresh_token.user_id, refresh_token.session_id),
-        redis,
+        key=rd_key_web_session_by_user_id_session_id(refresh_token.user_id, refresh_token.session_id),
+        redis=redis,
         on_error=lambda: remove_rd_web_session(
             user_id=refresh_token.user_id,
             session_id=refresh_token.session_id,
