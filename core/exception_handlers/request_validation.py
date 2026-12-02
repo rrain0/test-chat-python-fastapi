@@ -1,7 +1,9 @@
 from fastapi import Request, FastAPI
 from fastapi.exceptions import RequestValidationError
 
-from core.api_errors.request_validation import create_request_validation_api_error_case
+from core.api_error.utils import api_error_case_to_json_response
+from core.api_errors.create_request_validation_api_error_case import \
+    create_request_validation_api_error_case
 
 
 # Transforms pydantic validation error response
@@ -11,7 +13,11 @@ async def request_validation_error_handler(
         request: Request,
         ex: RequestValidationError,
 ):
-    return create_request_validation_api_error_case(ex.errors()).to_json_response()
+    return api_error_case_to_json_response(
+        create_request_validation_api_error_case(
+            error_detail=ex.errors()
+        )
+    )
 
 
 

@@ -29,6 +29,7 @@ async def msg_post(
     pg_msg = PgMsg(
         id=uuid7(),
         chat_id=chat.id,
+        sent_by_user_id=user_auth.user_id,
         sent_at=now(),
         text_content=msg_to_send.text_content,
     )

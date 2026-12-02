@@ -2,11 +2,11 @@ from fastapi import status, APIRouter
 from fastapi import Request, Response
 
 from core.api_error.utils import api_error_cases_add_to_openapi_responses_examples
-from modules.user.actions.verify_user_credentials import verify_user_credentials
+from modules.auth_user.actions.verify_user_credentials_to_login import verify_user_credentials_to_login
 from modules.session_user_web.actions.create import commit_create_web_session
 from shared.backend.modules.auth_user.api_errors.invalid_user_credentials import invalid_user_credentials_error_case
+from shared.backend.modules.auth_user.api_model.to_login import BackApiUserToLogin
 from shared.backend.modules.auth_user_web.api_model.logged_in import BackApiWebUserLoggedIn
-from shared.backend.modules.auth_user_web.api_model.to_login import BackApiWebUserToLogin
 from core.postgres.setup import AsyncPostgresDep
 from modules.user.mappers.pg_to_back_api_user import pg_to_back_api_user
 from modules.auth_service_web.token_store.refresh_token import add_web_refresh_token
@@ -26,13 +26,13 @@ router_auth_user_web_login_post = APIRouter(prefix="/api/auth/web/login")
     ),
 )
 async def auth_user_web_login_post(
-        user_to_login: BackApiWebUserToLogin,
+        user_to_login: BackApiUserToLogin,
         request: Request,
         response: Response,
         postgres: AsyncPostgresDep,
         redis: AsyncRedisDep,
 ):
-    pg_user = await verify_user_credentials(user_to_login.login, user_to_login.pwd, postgres)
+    pg_user = await verify_user_credentials_to_login(user_to_login.login, user_to_login.pwd, postgres)
 
     (
         access_token_str,
@@ -49,7 +49,7 @@ async def auth_user_web_login_post(
     )
 
     add_web_refresh_token(response, refresh_token_str, refresh_token.expires_at)
-    return BackApiWebUserLoggedIn(
+    return BackApiUserToLogin(
         access_token=access_token_str,
         user=pg_to_back_api_user(pg_user)
     )

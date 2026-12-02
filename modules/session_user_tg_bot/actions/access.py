@@ -1,4 +1,4 @@
-from modules.auth_user.api_errors.unauthorized_user_utils import unauthorized_user_exception
+from modules.auth_user.api_errors.create_unauthorized_user_exception import create_unauthorized_user_exception
 from modules.session_user_tg_bot.actions.remove import remove_rd_tg_bot_session, remove_tg_bot_session
 from modules.session_user_tg_bot.mappers.pg_to_rd_tg_bot_session import pg_to_rd_tg_bot_session
 from modules.session_user_tg_bot.postgres.repo.get_by_tg_user_id import pg_get_tg_bot_session_by_tg_user_id
@@ -43,7 +43,7 @@ async def commit_access_tg_bot_session(
 
         # Check if session exists
         if not rd_tg_bot_session:
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         last_active_at = now()
 
@@ -58,7 +58,7 @@ async def commit_access_tg_bot_session(
                 redis=redis,
             )
             await postgres.commit()
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
 
 

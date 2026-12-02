@@ -3,7 +3,7 @@ from redis_fastapi import AsyncRedisDep
 
 from core.api_error.utils import api_error_cases_add_to_openapi_responses_examples
 from core.postgres.setup import AsyncPostgresDep
-from modules.auth_user.api_errors.unauthorized_user_utils import unauthorized_user_exception
+from modules.auth_user.api_errors.create_unauthorized_user_exception import create_unauthorized_user_exception
 from modules.session_user_web.actions.refresh import commit_refresh_web_session
 from modules.auth_service_web.token_store.refresh_token import get_web_refresh_token, add_web_refresh_token
 from shared.backend.modules.auth_user.api_errors.unauthorized_user import unauthorized_user_error_case
@@ -31,7 +31,7 @@ async def auth_user_web_refresh_post(
 ):
     refresh_token_str = get_web_refresh_token(request)
     if not refresh_token_str:
-        raise unauthorized_user_exception()
+        raise create_unauthorized_user_exception()
 
     (
         new_access_token_str,

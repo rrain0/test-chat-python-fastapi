@@ -3,7 +3,8 @@ from fastapi.openapi.utils import get_openapi
 from fastapi.routing import iter_route_contexts
 
 from core.api_error.utils import api_error_case_add_to_openapi_responses_examples
-from core.api_errors.request_validation import create_request_validation_api_error_case
+from core.api_errors.create_request_validation_api_error_case import \
+    create_request_validation_api_error_case
 from modules.auth_service_tg_bot.providers.provide_tg_bot_service_auth import provide_tg_bot_service_auth
 from modules.auth_user.providers.provide_user_auth import provide_user_auth
 from modules.auth_user_tg_bot.providers.provide_tg_bot_user_auth import provide_tg_bot_user_auth
@@ -37,7 +38,7 @@ def global_openapi_setup(app: FastAPI):
                 if http422["description"] == "Validation Error":
                     responses.pop("422")
                     validation_error_case = create_request_validation_api_error_case(
-                        [
+                        error_detail=[
                             {
                                 "loc": [
                                     "string",

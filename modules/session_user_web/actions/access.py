@@ -1,5 +1,5 @@
 from modules.auth_service_web.jwt_access.token import WebAccessToken
-from modules.auth_user.api_errors.unauthorized_user_utils import unauthorized_user_exception
+from modules.auth_user.api_errors.create_unauthorized_user_exception import create_unauthorized_user_exception
 from modules.session_user_web.mappers.pg_to_rd_web_session import pg_to_rd_web_session
 from modules.session_user_web.postgres.repo.get_by_id_by_user_id import pg_get_web_session_by_id_by_user_id
 from modules.session_user_web.redis.entity.web_session import RdWebSession
@@ -57,7 +57,7 @@ async def commit_access_web_session(
 
         # Check if session exists
         if not rd_web_session:
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         last_active_at = now()
 
@@ -73,7 +73,7 @@ async def commit_access_web_session(
                 redis=redis,
             )
             await postgres.commit()
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         access_rt_id = access_token.refresh_token_id
         curr_rt_id = rd_web_session.refresh_token_id
@@ -90,11 +90,11 @@ async def commit_access_web_session(
                 redis=redis,
             )
             await postgres.commit()
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         # Check token expiration
         if access_token.expires_at < last_active_at:
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
 
 
@@ -144,4 +144,4 @@ async def commit_access_web_session(
 
 
     # Runtime unreachable
-    raise unauthorized_user_exception()
+    raise create_unauthorized_user_exception()

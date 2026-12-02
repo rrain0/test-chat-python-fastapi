@@ -6,7 +6,7 @@ from shared.backend.modules.auth_user.api_errors.invalid_user_credentials import
 from shared.utils.postgres.async_postgres import AsyncPostgres
 
 
-async def verify_user_credentials(
+async def verify_user_credentials_to_login(
         login: str,
         pwd: str,
         postgres: AsyncPostgres,

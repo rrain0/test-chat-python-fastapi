@@ -16,6 +16,11 @@ class PgMsg(SQLModel, table=True):
         index=True,
         foreign_key="chats.id",
     )
+    sent_by_user_id: UUID = Field(
+        nullable=False,
+        index=True,
+        foreign_key="users.id",
+    )
     sent_at: datetime.datetime = Field()
     text_content: str = Field(
         sa_type=String(5000),

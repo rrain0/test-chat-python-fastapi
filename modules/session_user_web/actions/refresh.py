@@ -1,6 +1,6 @@
 from uuid import uuid7
 
-from modules.auth_user.api_errors.unauthorized_user_utils import unauthorized_user_exception
+from modules.auth_user.api_errors.create_unauthorized_user_exception import create_unauthorized_user_exception
 from modules.session_user_web.mappers.pg_to_rd_web_session import pg_to_rd_web_session
 from modules.auth_service_web.jwt_access.create import create_web_access_token
 from modules.auth_service_web.jwt_refresh.create import create_web_refresh_token
@@ -29,7 +29,7 @@ async def commit_refresh_web_session(
     try:
         refresh_token = decode_web_refresh_token(refresh_token_str)
     except Exception as ex:
-        raise unauthorized_user_exception() from ex
+        raise create_unauthorized_user_exception() from ex
 
     async with redis_watchdog_lock(
         rd_key_web_session_by_user_id_session_id(refresh_token.user_id, refresh_token.session_id),
@@ -67,7 +67,7 @@ async def commit_refresh_web_session(
 
         # Check if session exists
         if not rd_web_session:
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         last_active_at = now()
 
@@ -83,7 +83,7 @@ async def commit_refresh_web_session(
                 redis=redis,
             )
             await postgres.commit()
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         rt_id = refresh_token.id
         curr_rt_id = rd_web_session.refresh_token_id
@@ -100,11 +100,11 @@ async def commit_refresh_web_session(
                 redis=redis,
             )
             await postgres.commit()
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
         # Check token expiration
         if refresh_token.expires_at < last_active_at:
-            raise unauthorized_user_exception()
+            raise create_unauthorized_user_exception()
 
 
         # CASE 1
@@ -250,4 +250,4 @@ async def commit_refresh_web_session(
 
 
     # Runtime unreachable
-    raise unauthorized_user_exception()
+    raise create_unauthorized_user_exception()
