@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, AsyncGenerator
 
 from fastapi import FastAPI, Request, Depends
 from sqlalchemy.ext.asyncio import create_async_engine
@@ -50,9 +50,19 @@ class FastapiPostgres:
         return self
 
 
+# Actual communication with postgres server occurs when performing
+# first database operation
+# (await session.exec(...), await session.commit(), await session.flush()):
+# This is the exact moment the session requests a connection from
+# the engine's connection pool,
+# establishes a TCP connection to PostgreSQL (if one isn't already pooled),
+# starts a transaction, and sends SQL over the network.
+
 
 # This dependency extracts the engine from the app state and yields a session
-async def get_async_postgres_session(request: Request):
+async def get_async_postgres_session(
+        request: Request
+) -> AsyncGenerator[AsyncPostgresSession, None]:
     # Retrieve the engine attached during the lifespan setup
     engine = request.app.state.postgres_engine
 
@@ -68,13 +78,11 @@ AsyncPostgresSessionDep = Annotated[
     AsyncPostgresSession,
     Depends(get_async_postgres_session),
 ]
-
 IsolatedAsyncPostgresSessionDep = Annotated[
     AsyncPostgresSession,
     Depends(get_async_postgres_session, use_cache=False),
 ]
 
-
 # Short names
-PostgresDep = AsyncPostgresSessionDep
-IsolatedPostgresDep = IsolatedAsyncPostgresSessionDep
+AppPostgresDep = AsyncPostgresSessionDep
+IsolatedAppPostgresDep = IsolatedAsyncPostgresSessionDep

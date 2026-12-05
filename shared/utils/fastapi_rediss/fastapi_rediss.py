@@ -1,19 +1,47 @@
 from typing import Annotated, AsyncGenerator
 
 from fastapi import Depends
-from redis_fastapi import AsyncRedisDep
+from redis_fastapi.deps import get_async_redis
 
-from shared.utils.rediss.my_redis_session import MyAsyncRedisSession
+from shared.utils.rediss.my_redis_session import MyAsyncRedisSession, create_my_async_redis_session
+from shared.utils.rediss.redis_client import AsyncRedisClient
 
+
+#
+# Redis Client
+#
+
+# Full names
+AsyncRedisClientDep = Annotated[
+    AsyncRedisClient,
+    Depends(get_async_redis),
+]
+IsolatedAsyncRedisClientDep = Annotated[
+    AsyncRedisClient,
+    Depends(get_async_redis, use_cache=False),
+]
+
+# Short names
+RedisClientDep = AsyncRedisClientDep
+IsolatedRedisClientDep = IsolatedAsyncRedisClientDep
+
+
+#
+# Redis Session
+#
 
 async def get_my_async_redis_session(
-        redis: AsyncRedisDep
+        redis: AsyncRedisClientDep
 ) -> AsyncGenerator[MyAsyncRedisSession, None]:
-    session = MyAsyncRedisSession(redis)
-    try:
+    async with create_my_async_redis_session(redis) as session:
         yield session
-    finally:
-        await session._finalize()
+
+
+async def get_isolated_my_async_redis_session(
+        redis: IsolatedAsyncRedisClientDep
+) -> AsyncGenerator[MyAsyncRedisSession, None]:
+    async with create_my_async_redis_session(redis) as session:
+        yield session
 
 
 # Full names
@@ -23,10 +51,9 @@ MyAsyncRedisSessionDep = Annotated[
 ]
 IsolatedMyAsyncRedisSessionDep = Annotated[
     MyAsyncRedisSession,
-    Depends(get_my_async_redis_session, use_cache=False),
+    Depends(get_isolated_my_async_redis_session, use_cache=False),
 ]
 
-
 # Short names
-RedisDep = MyAsyncRedisSessionDep
-IsolatedRedisDep = IsolatedMyAsyncRedisSessionDep
+AppRedisDep = MyAsyncRedisSessionDep
+IsolatedAppRedisDep = IsolatedMyAsyncRedisSessionDep

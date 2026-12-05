@@ -1,12 +1,13 @@
 import jwt
 
 from core.config.env import WEB_ACCESS_TOKEN_SECRET
-from modules.auth_service_web.jwt_access.token import WebAccessToken
+from modules.auth_service_web.jwt_access.token import WebAccessJwtPayload, WebAccessJwtBundle
+from shared.backend.core.jwt.jwt_bundle import JwtBundle
 
 
-def decode_web_access_token(token_str: str) -> WebAccessToken:
-    payload = jwt.decode(
-        jwt=token_str[len("web_"):],
+def decode_web_access_jwt_raw(jwt_raw: str) -> WebAccessJwtBundle:
+    payload_dict = jwt.decode(
+        jwt=jwt_raw[len("web_"):],
         key=WEB_ACCESS_TOKEN_SECRET,
         algorithms=["HS256"],
         options={
@@ -16,11 +17,11 @@ def decode_web_access_token(token_str: str) -> WebAccessToken:
         }
     )
 
-    try: token = WebAccessToken.model_validate(payload)
+    try: payload = WebAccessJwtPayload.model_validate(payload_dict)
     except:
         raise jwt.InvalidTokenError
 
-    if token.type != "WebAccessToken":
+    if payload.type != "WebAccessToken":
         raise jwt.InvalidTokenError
 
-    return token
+    return JwtBundle(jwt_raw, payload)

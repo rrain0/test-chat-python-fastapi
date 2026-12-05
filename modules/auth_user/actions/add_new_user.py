@@ -2,16 +2,16 @@ from uuid import uuid7
 
 from core.api_error.utils import api_error_case_to_exception
 from core.pwd_hash.pwd_hash import hash_pwd_athread
-from modules.user.postgres.repo.exists_by_username import pg_user_exists_by_username
+from modules.user.postgres.crud.exists_by_username import pg_user_exists_by_username
 from modules.user.postgres.tables.user import PgUser
 from shared.backend.modules.auth_user.api_errors.username_exists import username_exists_error_case
-from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.postgress.postgres_session import AppPostgres
 
 
 async def add_new_user(
         username: str,
         pwd: str,
-        postgres: Postgres,
+        postgres: AppPostgres,
 ) -> PgUser:
     # Check whether user with this username already exists
     pg_user_exists = await pg_user_exists_by_username(username, postgres)

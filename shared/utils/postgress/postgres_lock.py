@@ -1,14 +1,15 @@
 import hashlib
 from sqlalchemy import text
 
-from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.postgress.postgres_session import AppPostgres
 
 
-# Advisory Lock is bound to transaction
-# and automatically releases when COMMIT, ROLLBACK or CONNECTION DROP
+# Advisory Transaction (xact) Lock is bound to transaction.
+# It is automatically released when transaction ends (COMMIT, ROLLBACK or CONNECTION DROP).
+# It cannot be released before transaction ends.
 async def postgres_lock(
         key: str,
-        postgres: Postgres,
+        postgres: AppPostgres,
 ):
     await postgres.exec(
         text("SELECT pg_advisory_xact_lock(:key)"),

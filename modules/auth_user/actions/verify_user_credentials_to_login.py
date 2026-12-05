@@ -1,15 +1,15 @@
 from core.api_error.utils import api_error_case_to_exception
 from core.pwd_hash.pwd_hash import verify_pwd_athread
-from modules.user.postgres.repo.get_by_username import pg_get_user_by_username
+from modules.user.postgres.crud.get_by_username import pg_get_user_by_username
 from modules.user.postgres.tables.user import PgUser
 from shared.backend.modules.auth_user.api_errors.invalid_user_credentials import invalid_user_credentials_error_case
-from shared.utils.postgress.postgres_session import Postgres
+from shared.utils.postgress.postgres_session import AppPostgres
 
 
 async def verify_user_credentials_to_login(
         login: str,
         pwd: str,
-        postgres: Postgres,
+        postgres: AppPostgres,
 ) -> PgUser:
     pg_user = await pg_get_user_by_username(login, postgres)
 

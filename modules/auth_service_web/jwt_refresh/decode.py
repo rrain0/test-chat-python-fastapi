@@ -1,12 +1,13 @@
 import jwt
 
 from core.config.env import WEB_REFRESH_TOKEN_SECRET
-from modules.auth_service_web.jwt_refresh.token import WebRefreshToken
+from modules.auth_service_web.jwt_refresh.token import WebRefreshJwtPayload, WebRefreshJwtBundle
+from shared.backend.core.jwt.jwt_bundle import JwtBundle
 
 
-def decode_web_refresh_token(token: str):
-    payload = jwt.decode(
-        jwt=token[len("web_"):],
+def decode_web_refresh_jwt_raw(jwt_raw: str) -> WebRefreshJwtBundle:
+    payload_dict = jwt.decode(
+        jwt=jwt_raw[len("web_"):],
         key=WEB_REFRESH_TOKEN_SECRET,
         algorithms=["HS256"],
         options={
@@ -16,11 +17,11 @@ def decode_web_refresh_token(token: str):
         }
     )
 
-    try: token = WebRefreshToken.model_validate(payload)
+    try: payload = WebRefreshJwtPayload.model_validate(payload_dict)
     except:
         raise jwt.InvalidTokenError
 
-    if token.type != "WebRefreshToken":
+    if payload.type != "WebRefreshToken":
         raise jwt.InvalidTokenError
 
-    return token
+    return JwtBundle(jwt_raw, payload)

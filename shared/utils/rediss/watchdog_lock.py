@@ -1,10 +1,11 @@
 import contextlib
+from contextlib import asynccontextmanager
 import anyio
 from collections.abc import Awaitable, Callable
 from typing import Any
 import inspect
 
-from shared.utils.rediss.redis_client import AsyncRedisClient
+from shared.utils.rediss.redis_client import AppRedisClient
 
 
 class RedisLockLostError(Exception):
@@ -13,10 +14,10 @@ class RedisLockLostError(Exception):
 
 
 
-@contextlib.asynccontextmanager
+@asynccontextmanager
 async def redis_watchdog_lock(
     key: str,
-    redis: AsyncRedisClient,
+    redis: AppRedisClient,
     on_error: Callable[[], Awaitable[Any] | Any] | None = None,
     acquire_timeout: float = 11.0,
     renew_interval: float = 1.0,

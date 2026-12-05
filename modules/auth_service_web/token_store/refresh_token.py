@@ -6,22 +6,22 @@ from fastapi import Response, Request
 def get_web_refresh_token(
         request: Request,
 ):
-    refresh_token_str = request.cookies.get("WebRefreshToken", "")
-    if not refresh_token_str:
+    refresh_jwt_raw = request.cookies.get("WebRefreshToken", "")
+    if not refresh_jwt_raw:
         return None
-    if not refresh_token_str.startswith("web_"):
+    if not refresh_jwt_raw.startswith("web_"):
         return None
-    return refresh_token_str
+    return refresh_jwt_raw
 
 
 def add_web_refresh_token(
         response: Response,
-        refresh_token_str: str,
+        refresh_jwt_raw: str,
         expires_at: datetime,
 ):
     response.set_cookie(
         key="WebRefreshToken",
-        value=refresh_token_str,
+        value=refresh_jwt_raw,
         httponly=True,
         #max_age=cookie_max_age,
         expires=expires_at,
@@ -31,7 +31,6 @@ def add_web_refresh_token(
         secure=True, # Set to False ONLY for local non-HTTPS development
         path="/api/auth/web/refresh", # Limits cookie transmission strictly to this path & subpaths
     )
-
 
 
 def delete_web_refresh_token(

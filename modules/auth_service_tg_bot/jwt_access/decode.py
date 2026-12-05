@@ -1,12 +1,13 @@
 import jwt
 
 from core.config.env import TG_BOT_ACCESS_TOKEN_SECRET
-from shared.backend.modules.session_service_tg_bot.jwt_access.token import TgBotAccessToken
+from shared.backend.core.jwt.jwt_bundle import JwtBundle
+from shared.backend.modules.auth_service_tg_bot.jwt_access.token import TgBotAccessJwtPayload, TgBotAccessJwtBundle
 
 
-def decode_tg_bot_access_token(token_str: str) -> TgBotAccessToken:
-    payload = jwt.decode(
-        jwt=token_str[len("tg_bot_"):],
+def decode_tg_bot_access_jwt_raw(jwt_raw: str) -> TgBotAccessJwtBundle:
+    payload_dict = jwt.decode(
+        jwt=jwt_raw[len("tg_bot_"):],
         key=TG_BOT_ACCESS_TOKEN_SECRET,
         algorithms=["HS256"],
         options={
@@ -16,11 +17,11 @@ def decode_tg_bot_access_token(token_str: str) -> TgBotAccessToken:
         }
     )
 
-    try: token = TgBotAccessToken.model_validate(payload)
+    try: payload = TgBotAccessJwtPayload.model_validate(payload_dict)
     except:
         raise jwt.InvalidTokenError
 
-    if token.type != "TgBotAccessToken":
+    if payload.type != "TgBotAccessToken":
         raise jwt.InvalidTokenError
 
-    return token
+    return JwtBundle(jwt_raw, payload)

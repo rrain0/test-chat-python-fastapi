@@ -8,11 +8,11 @@ def get_tg_bot_access_token(request: Request):
     if not auth_header.startswith("Bearer "):
         return None
 
-    access_token_str = auth_header[len("Bearer "):]
+    access_jwt_raw = auth_header[len("Bearer "):]
 
-    if not access_token_str:
+    if not access_jwt_raw:
         return None
-    if not access_token_str.startswith("tg_bot_"):
+    if not access_jwt_raw.startswith("tg_bot_"):
         return None
 
-    return access_token_str
+    return access_jwt_raw
